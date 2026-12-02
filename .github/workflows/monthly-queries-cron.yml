@@ -48,7 +48,7 @@ jobs:
       - name: Determine if any files have changed
         id: changes
         run: |
-            if git diff --quiet latest.log; then
+            if git diff --quiet *.csv; then
               echo "changed=false" >> $GITHUB_OUTPUT
               echo "No changes detected after running main.py. Nothing to commit."
             else
