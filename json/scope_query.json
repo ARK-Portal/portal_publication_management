@@ -2,6 +2,6 @@
   "AMP": {
     "db": "pubmed",
     "retmax": 1000, 
-    "term": "Accelerating Medicines Partnership AND "
+    "term": "(Accelerating Medicines Partnership) OR (Accelerating Medicines Program) AND "
   }
 }
