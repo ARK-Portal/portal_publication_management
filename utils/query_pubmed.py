@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import pandas as pd
 from datetime import datetime
 import urllib.parse
-from utils import *
+from utils import get_ncbi_api_key
 
 def get_xmlroot_to_pmid(root):
   pubmed_ids = []
@@ -24,28 +24,23 @@ def get_xmlroot_to_pmid(root):
   pubmed_ids = list(set(pubmed_ids))
   return(pubmed_ids)
 
-def perform_scoped_query(token):
-  with open('json/scope_query.json', 'r') as file:
-    scoped_queries = json.load(file)
-  
+def perform_scoped_query(grant_num: str):
   url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?"
   
   results = []
   today = datetime.now()
-  for scope in scoped_queries.keys():
-    # finish defining query key-value pairs
-    term = scoped_queries[scope]['term']
-    term = "".join([term, str(today.year), '[pdat]'])
-    #term = "".join([term, '2025', '[pdat]'])
-    scoped_queries[scope]['term'] = term
-    
-    scoped_queries[scope]['api_key'] = token
-    
-    query = url + urllib.parse.urlencode(scoped_queries[scope])
-    query_response = requests.get(query)
-    root = ET.fromstring(query_response.content)
-    pubmed_ids = get_xmlroot_to_pmid(root)
-    results.append(get_pubmed_metadata(ids = pubmed_ids, token = token, scope = scope))
+  
+  search_query = " AND ".join(["".join([grant_num,"[Grants and Funding]"]), 
+                        "".join([str(today.year), '[pdat]'])])
+  
+  query_blocks = {'api_key': get_ncbi_api_key(), 
+                  'term': search_query}
+  
+  query = url + urllib.parse.urlencode(query_blocks)
+  query_response = requests.get(query)
+  root = ET.fromstring(query_response.content)
+  pubmed_ids = get_xmlroot_to_pmid(root)
+  results.append(get_pubmed_metadata(ids = pubmed_ids, token = token, scope = scope))
   
   results = pd.concat(results)
   results = results.drop_duplicates()
