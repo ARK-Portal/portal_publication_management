@@ -14,16 +14,14 @@ sys.path.append("utils")
 from utils import get_ncbi_api_key, harmonize_pub_df
 from query_pubmed import query_pubmed
 from query_crossref import query_crossref
-from synapse import get_all_pubs
+from synapse import get_all_pubs, get_grants_table
 
 # find new pubs, update pub metadata
 # write to csv for human-in-the-loop review and PR merge
 def main():
-  ncbiapikey = get_ncbi_api_key()
   
   all_ark_pubs = get_all_pubs() # returns dict of PMID and DOI lists for stuff already tracked in backend
   
-  # perform broad query in pubmed for AMP publications
   results = {}
   results['pubmed'] = query_pubmed(tracked_pubs = all_ark_pubs, token = ncbiapikey)
   print(f"Pubmed query complete! {results['pubmed'].shape[0]} results found.")
@@ -31,7 +29,6 @@ def main():
   if results['pubmed'].shape[0] == 0:
     doi = all_ark_pubs["DOI"]
   else:
-    
     doi = [x for x in all_ark_pubs["DOI"] if x not in list(results['pubmed']['DOI'])]
   
   if len(doi) > 0:
