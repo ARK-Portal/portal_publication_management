@@ -40,6 +40,7 @@ def perform_scoped_query(grant_num: str):
   query_response = requests.get(query)
   root = ET.fromstring(query_response.content)
   pubmed_ids = get_xmlroot_to_pmid(root)
+  # at this point shouldn't I purge the pubmid ids list to remove ids already in the backend?
   results.append(get_pubmed_metadata(ids = pubmed_ids, token = token, scope = scope))
   
   results = pd.concat(results)
@@ -78,15 +79,18 @@ def query_pubmed(tracked_pubs, token):
   return(pub_meta)
 
 def get_pubmed_metadata(ids, token, scope = None):
-  uid_list = ",".join(ids)
-  #esummary.fcgi?db=<database>&id=<uid_list>
-  query = ["https://eutils.ncbi.nlm.nih.gov/", 
-           "entrez/eutils/esummary.fcgi?db=pubmed",
-           "&api_key=", token,
-           "&id=", uid_list]
-  query = ''.join(query)
+  
+  url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?"
+  
+  query_blocks = {'api_key': get_ncbi_api_key(),
+                  'db': "pubmed", 
+                  'id': ",".join(ids)}
+  query = url + urllib.parse.urlencode(query_blocks)
+  
   query_response = requests.get(query)
   root = ET.fromstring(query_response.content)
+  
+  # extract pub metadata from xml query response
   data = get_xml_grandchild(root)
   
   with open('json/metadata_translation.json', 'r') as file:
