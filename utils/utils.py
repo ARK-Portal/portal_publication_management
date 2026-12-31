@@ -12,6 +12,12 @@ import json
 import pandas as pd
 import re
 
+
+def _cleanup():
+  for fid in ["new_publications.csv", "publication_updates.csv", "TBD_publications.csv"]:
+    if os.path.exists(fid):
+      os.remove(fid)
+
 def get_ncbi_api_key():
   # Load local .env file (if it exists)
   load_dotenv()
