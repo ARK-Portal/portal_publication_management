@@ -12,23 +12,39 @@ import json
 import pandas as pd
 import re
 
-
 def _cleanup():
   for fid in ["new_publications.csv", "publication_updates.csv", "TBD_publications.csv"]:
     if os.path.exists(fid):
       os.remove(fid)
 
-def get_ncbi_api_key():
+def get_dotenv_var(var):
   # Load local .env file (if it exists)
   load_dotenv()
   
   # Access variables (works locally and in GitHub Actions)
-  ncbiapikey = os.getenv("NCBI_API_KEY")
+  out = os.getenv(var)
   
-  if not ncbiapikey:
-    raise Exception("NCBI_API_KEY not found!")
+  if not out:
+    raise Exception(f"{var} not found!")
   else:
-    return(ncbiapikey)
+    return(out)
+
+def get_auth_input(user=None):
+  if user is None:
+      raise ValueError("'user' must be one of 'jmvera' or 'cit-automation'")
+  else:
+    if user == "jmvera":
+      email = get_dotenv_var(var = "JV_EMAIL")
+      api_token = get_dotenv_var(var = "JV_JIRA_API_TOKEN")
+    elif user == "cit-automation":
+      email = get_dotenv_var(var = "CIT_AUTOMATION_EMAIL")
+      api_token = get_dotenv_var(var = "CIT_AUTOMATION_JIRA_TOKEN")
+    
+    return email, api_token
+
+def get_ncbi_api_key():
+  ncbiapikey = get_dotenv_var(var = "NCBI_API_KEY")
+  return ncbiapikey
 
 def get_ark_pub_anno_template():
   fid = "https://raw.githubusercontent.com/ARK-Portal/data_model/refs/heads/main/model_templates/ark.PublicationMetadataTemplate.csv"
