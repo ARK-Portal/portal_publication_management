@@ -1,0 +1,32 @@
+version: 2
+updates:
+  # 1. Keep SHA-pinned GitHub Actions up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7             # Optional: Wait 7 days before opening PRs for newly released versions to avoid supply-chain attacks
+    commit-message:
+      prefix: "Dependabot"         # Commit prefix: "Dependabot: ..."
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # 2. Keep pip-tools (.in and .lock) files up to date
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7             # Optional: Wait 7 days before opening PRs for newly released versions to avoid supply-chain attacks
+    commit-message:
+      prefix: "Dependabot"         # Commit prefix: "Dependabot: ..."
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: "pandas"
+        update-types: ["version-update:semver-major"]
