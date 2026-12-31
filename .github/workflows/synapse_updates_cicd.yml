@@ -30,7 +30,7 @@ jobs:
     
     steps:
       - name: Checkout Repositoy
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # otherwise, the token used is the GITHUB_TOKEN, instead of your personal access token.
           fetch-depth: 0 # otherwise, there would be errors pushing refs to the destination repository.
@@ -39,7 +39,7 @@ jobs:
 
       # Set up supported python.
       - name: Install Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.12'
 
@@ -59,7 +59,7 @@ jobs:
           echo $BASE_REF
 
       - name: logical tests for which files have changed
-        uses: dorny/paths-filter@v4
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           base: ${{ env.BASE_REF }}
@@ -81,7 +81,7 @@ jobs:
         run: |
           python utils/update_pub_entities.py
 
-      # sleep for two minutes to allow synapse to fulling incorporate changes before running portal_publications_update.py
+      # sleep for 10 minutes to allow synapse to fulling incorporate changes before running portal_publications_update.py
       - name: Update Portal - Publications Table
         run: |
           sleep 10m
