@@ -51,7 +51,7 @@ def define_fields(publication: dict):
   fields['fields']['project'] = {'id': '12204', 'key': 'AMPAIM'}
   fields['fields']['parent'] = {'key': 'AMPAIM-642'}
   # assign ticket to jessica.vera
-  fields['fields']['assignee'] = {"id": "712020:ea1ad194-cdf8-4829-8b73-32ecc229af38"}
+  fields['fields']['assignee'] = {"id": get_dotenv_var(JV_JIRA_ACCOUNT_ID)}
   fields['fields']['description'] = get_desc_ADF(publication)
   
   return fields
