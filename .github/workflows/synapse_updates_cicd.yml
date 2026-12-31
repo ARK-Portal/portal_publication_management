@@ -24,6 +24,8 @@ jobs:
   update-synapse:
     name: Synapse Updates CI/CD
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       GITHUB_TOKEN: ${{ secrets.ARK_CICD_SERVICE_ACCOUNT }}
       SYNAPSE_AUTH_TOKEN: ${{ secrets.SYNAPSE_AUTH_TOKEN }}
@@ -45,7 +47,7 @@ jobs:
 
       - name: Install Python Packages
         run: |
-          pip install "synapseclient[pandas]" dotenv
+          pip install --no-cache-dir --require-hashes -r requirements.lock
 
       - name: Determine workflow ref
         id: custom_ref_step
