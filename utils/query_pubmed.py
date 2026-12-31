@@ -98,27 +98,7 @@ def query_pubmed(tracked_pubs):
     pub_meta = pd.concat(results, ignore_index=True)
   
   return pub_meta
-  
-  # search pubmed for doi not yet with a pmid in synapse
-  # this way if a pub gets filtered out by scoped filtering it will still be captured if we have the doi tracked
-  doi = [d for d in tracked_pubs['DOI'] if d not in pub_meta['DOI']]
-  else:
-    doi = tracked_pubs['DOI']
-  
-  url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?"
-  doi2pmid = []
-  for d in doi:
-    q = {"db": "pubmed", "retmax": 1, 'api_key': token, "term": d}
-    query = url + urllib.parse.urlencode(q)
-    query_response = requests.get(query)
-    root = ET.fromstring(query_response.content)
-    doi2pmid = doi2pmid + get_xmlroot_to_pmid(root)
-  
-  if len(doi2pmid) > 0:
-    more_pub_meta = get_pubmed_metadata(ids = doi2pmid, token = token, scope = None)
-    pub_meta = pd.concat([pub_meta, more_pub_meta])
-  
-  return(pub_meta)
+
 
 def get_pubmed_metadata(ids: list):
   
