@@ -27,8 +27,6 @@ def get_ncbi_api_key():
 def get_ark_pub_anno_template():
   fid = "https://raw.githubusercontent.com/ARK-Portal/data_model/refs/heads/main/model_templates/ark.PublicationMetadataTemplate.csv"
   df = pd.read_csv(fid)
-  if 'Component' in list(df.columns):
-    df = df.drop(columns = ['Component'])
   return(df)
 
 def guess_annotation(x, which = None):
@@ -87,7 +85,7 @@ def guess_pubType(title, journal):
 
 def finalize_pub_metadata(df):
   ## guess at program label
-  df['program'] = df['authors'].apply(lambda x:guess_annotation(x, which = "program"))
+  #df['program'] = df['authors'].apply(lambda x:guess_annotation(x, which = "program"))
   df['project'] = df['title'].apply(lambda x:guess_annotation(x, which = "project"))
   df['URL'] = [''.join(["https://doi.org/", x]) if re.search('10', x) else None for x in df['DOI']]
   ## guess at publicationType
