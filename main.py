@@ -11,7 +11,7 @@ import requests
 import xml.etree.ElementTree as ET
 import pandas as pd
 sys.path.append("utils")
-from utils import get_ncbi_api_key, harmonize_pub_df, _cleanup
+from utils import get_dotenv_var, get_ncbi_api_key, harmonize_pub_df, _cleanup
 from query_pubmed import query_pubmed
 from query_crossref import query_crossref
 from synapse import get_all_pubs
