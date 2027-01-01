@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 import pandas as pd
 from datetime import datetime
 import urllib.parse
-from utils import get_ncbi_api_key, finalize_pub_metadata
+from utils import get_dotenv_var, get_ncbi_api_key, finalize_pub_metadata
 from synapse import get_grants_data
 
 def get_xmlroot_to_pmid(root):
@@ -58,9 +58,12 @@ def perform_scoped_query(grant_num: str):
   
   results = []
   today = datetime.now()
+  last_year = str(int(today.year) - 1)
   
-  search_query = " AND ".join(["".join([grant_num,"[Grants and Funding]"]), 
-                        "".join([str(today.year), '[pdat]'])])
+  # searh for the current year and year prior
+  #(UH2-AR067676[Grants and Funding]) AND (("2026"[Date - Publication] : "2027"[Date - Publication]))
+  search_query = " AND ".join(["".join(["(", grant_num,"[Grants and Funding])"]), 
+                               f"((\"{last_year}\"[Date - Publication] : \"{str(today.year)}\"[Date - Publication]))"])
   
   query_blocks = {'api_key': get_ncbi_api_key(), 
                   'term': search_query}
@@ -88,14 +91,18 @@ def query_pubmed(tracked_pubs):
       data = get_pubmed_metadata(pubmed_ids)
       pub_meta = process_pubmed_metadata(data, program)
     
-    # remove pubmed ids already cataloged in ARK portal
-    pub_meta = pub_meta[pub_meta['PMID'].isin(tracked_pubs['PMID']) ==False]
-    n = pub_meta.shape[0]
-    if n != 0:
-      print(f"Total new publications found for {program}: {n}\n")
-      results.append(pub_meta)
-    
+      # remove pubmed ids already cataloged in ARK portal
+      pub_meta = pub_meta[pub_meta['PMID'].isin(tracked_pubs['PMID']) ==False]
+      n = pub_meta.shape[0]
+      if n != 0:
+        print(f"Total new publications found for {program}: {n}\n")
+        results.append(pub_meta)
+  
+  # combine all result found across all programs  
+  try:
     pub_meta = pd.concat(results, ignore_index=True)
+  except:
+    pub_meta = pd.DataFrame()
   
   return pub_meta
 
