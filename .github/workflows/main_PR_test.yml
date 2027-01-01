@@ -2,7 +2,7 @@
 # or one of the modules that it uses
 # this enables a sanity check against committing changes that break main workflow
 
-name: monthly-queries-cron
+name: test main.py
 
 on:
   pull_request:
